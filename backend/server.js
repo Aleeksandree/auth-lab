@@ -4,30 +4,42 @@ const app = express();
 
 const PORT = 4000;
 
-app.get("/", (req, res) => {
-  res.send("hello from backend");
-});
-app.get("/about", (req, res) => {
-  res.send("This is Auth Lab Backend");
-});
+const users = [
+  { id: 1, name: "Alex" },
+  { id: 2, name: "Nika" },
+  { id: 3, name: "Giorgi" },
+];
 
-app.get("/api/user", (req, res) => {
-  console.log(req.query);
-  res.status(200).json(req.query);
-});
+app.use(express.json());
 
-// REQ QUERY
-
-app.get("/api/search", (req, res) => {
-  console.log(req.query);
-
-  res.json(req.query);
-});
-// REQ PARAMS
+// GET USER
 app.get("/api/users/:id", (req, res) => {
-  console.log(req.params);
+  const id = Number(req.params.id);
 
-  res.json(req.params);
+  const user = users.find((user) => user.id === id);
+
+  if (!user) {
+    return res.status(404).json({
+      message: "User not found",
+    });
+  }
+
+  res.json(user);
+});
+
+// REGISTER
+app.post("/api/register", (req, res) => {
+  const { name, email } = req.body;
+
+  const newUser = {
+    id: users.length + 1,
+    name: name,
+    email: email,
+  };
+
+  users.push(newUser);
+
+  res.status(201).json(newUser);
 });
 
 app.listen(PORT, () => {
