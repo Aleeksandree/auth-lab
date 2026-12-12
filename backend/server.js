@@ -12,12 +12,8 @@ app.get("/about", (req, res) => {
 });
 
 app.get("/api/user", (req, res) => {
-  res.json({
-    id: 1,
-    name: "alex",
-    age: "20",
-    email: "alex@example.com",
-  });
+  console.log(req.query);
+  res.status(200).json(req.query);
 });
 
 // REQ QUERY
