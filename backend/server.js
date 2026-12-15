@@ -1,6 +1,6 @@
 import express from "express";
 import { z } from "zod";
-
+import cors from "cors";
 const app = express();
 
 const PORT = 4000;
@@ -11,6 +11,14 @@ const users = [
   { id: 3, name: "Giorgi" },
   { id: 4, name: "eva" },
 ];
+
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+  }),
+);
+
+app.use(express.json());
 
 app.use(express.json());
 
