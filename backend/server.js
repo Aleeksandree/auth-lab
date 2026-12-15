@@ -1,4 +1,5 @@
 import express from "express";
+import { z } from "zod";
 
 const app = express();
 
@@ -8,9 +9,15 @@ const users = [
   { id: 1, name: "Alex" },
   { id: 2, name: "Nika" },
   { id: 3, name: "Giorgi" },
+  { id: 4, name: "eva" },
 ];
 
 app.use(express.json());
+
+const registerSchema = z.object({
+  name: z.string().min(2, "Name is too short"),
+  email: z.email("Invalid email address"),
+});
 
 // GET USER
 app.get("/api/users/:id", (req, res) => {
@@ -29,12 +36,28 @@ app.get("/api/users/:id", (req, res) => {
 
 // REGISTER
 app.post("/api/register", (req, res) => {
-  const { name, email } = req.body;
+  const result = registerSchema.safeParse(req.body);
+
+  if (!result.success) {
+    return res.status(400).json({
+      errors: result.error.issues,
+    });
+  }
+
+  const { name, email } = result.data;
+
+  const existingUser = users.find((user) => user.email === email);
+
+  if (existingUser) {
+    return res.status(409).json({
+      message: "Email already exists",
+    });
+  }
 
   const newUser = {
     id: users.length + 1,
-    name: name,
-    email: email,
+    name,
+    email,
   };
 
   users.push(newUser);
