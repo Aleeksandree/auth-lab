@@ -1,24 +1,46 @@
 "use client";
 
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { registerSchema, type FormValues } from "@/schema/register.schema";
 import FormError from "@/components/FormError";
-
-type FormValues = {
-  name: string;
-  email: string;
-};
 
 export default function Home() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
-  } = useForm<FormValues>();
+  } = useForm<FormValues>({
+    resolver: zodResolver(registerSchema),
+  });
+  const onSubmit = async (data: FormValues) => {
+    try {
+      const response = await fetch("http://localhost:4000/api/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
 
-  const onSubmit = (data: FormValues) => {
-    console.log(data);
+      const result = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 409) {
+          setError("email", {
+            type: "server",
+            message: result.message,
+          });
+        }
+
+        return;
+      }
+      console.log("Registration successful:", result);
+    } catch (error) {
+      console.log("Something went wrong:", error);
+    }
   };
-
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
@@ -26,29 +48,19 @@ export default function Home() {
     >
       <div>
         <input
-          {...register("name", {
-            required: "Name is required",
-            minLength: {
-              value: 2,
-              message: "Name is too short",
-            },
-          })}
+          {...register("name")}
           placeholder="Name"
           className="w-full rounded border p-3"
         />
-
         <FormError message={errors.name?.message} />
       </div>
 
       <div>
         <input
-          {...register("email", {
-            required: "Email is required",
-          })}
+          {...register("email")}
           placeholder="Email"
           className="w-full rounded border p-3"
         />
-
         <FormError message={errors.email?.message} />
       </div>
 
