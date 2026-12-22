@@ -1,6 +1,7 @@
 import express from "express";
 import { z } from "zod";
 import cors from "cors";
+import bcrypt from "bcrypt";
 const app = express();
 
 const PORT = 4000;
@@ -25,9 +26,16 @@ app.use(express.json());
 const registerSchema = z.object({
   name: z.string().min(2, "Name is too short"),
   email: z.email("Invalid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 // GET USER
+
+const loginSchema = z.object({
+  email: z.email("Invalid email address"),
+  password: z.string().min(1, "Password is required"),
+});
+
 app.get("/api/users/:id", (req, res) => {
   const id = Number(req.params.id);
 
@@ -39,11 +47,15 @@ app.get("/api/users/:id", (req, res) => {
     });
   }
 
-  res.json(user);
+  res.json({
+    id: user.id,
+    name: user.name,
+    email: user.email,
+  });
 });
 
 // REGISTER
-app.post("/api/register", (req, res) => {
+app.post("/api/register", async (req, res) => {
   const result = registerSchema.safeParse(req.body);
 
   if (!result.success) {
@@ -51,8 +63,7 @@ app.post("/api/register", (req, res) => {
       errors: result.error.issues,
     });
   }
-
-  const { name, email } = result.data;
+  const { name, email, password } = result.data;
 
   const existingUser = users.find((user) => user.email === email);
 
@@ -61,16 +72,58 @@ app.post("/api/register", (req, res) => {
       message: "Email already exists",
     });
   }
+  const hashedPassword = await bcrypt.hash(password, 12);
 
   const newUser = {
     id: users.length + 1,
     name,
     email,
+    password: hashedPassword,
   };
 
   users.push(newUser);
 
-  res.status(201).json(newUser);
+  res.status(201).json({
+    id: newUser.id,
+    name: newUser.name,
+    email: newUser.email,
+  });
+});
+
+app.post("/api/login", async (req, res) => {
+  const result = loginSchema.safeParse(req.body);
+
+  if (!result.success) {
+    return res.status(400).json({
+      errors: result.error.issues,
+    });
+  }
+
+  const { email, password } = result.data;
+
+  const user = users.find((user) => user.email === email);
+
+  if (!user || !user.password) {
+    return res.status(401).json({
+      message: "Invalid email or password",
+    });
+  }
+
+  const isPasswordValid = await bcrypt.compare(password, user.password);
+
+  if (!isPasswordValid) {
+    return res.status(401).json({
+      message: "Invalid email or password",
+    });
+  }
+  res.status(200).json({
+    message: "Login successful",
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    },
+  });
 });
 
 app.listen(PORT, () => {

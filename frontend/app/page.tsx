@@ -4,17 +4,22 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema, type FormValues } from "@/schema/register.schema";
 import FormError from "@/components/FormError";
+import { useState } from "react";
 
 export default function Home() {
+  const [successMessage, setSuccessMessage] = useState("");
+
   const {
     register,
     handleSubmit,
     setError,
-    formState: { errors },
+    reset,
+    formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(registerSchema),
   });
   const onSubmit = async (data: FormValues) => {
+    setSuccessMessage("");
     try {
       const response = await fetch("http://localhost:4000/api/register", {
         method: "POST",
@@ -32,13 +37,24 @@ export default function Home() {
             type: "server",
             message: result.message,
           });
+        } else {
+          setError("root", {
+            type: "server",
+            message: "Registration failed. Please try again.",
+          });
         }
 
         return;
       }
+
       console.log("Registration successful:", result);
-    } catch (error) {
-      console.log("Something went wrong:", error);
+      reset();
+      setSuccessMessage("Registration successful!");
+    } catch {
+      setError("root", {
+        type: "server",
+        message: "Something went wrong. Please try again.",
+      });
     }
   };
   return (
@@ -63,13 +79,28 @@ export default function Home() {
         />
         <FormError message={errors.email?.message} />
       </div>
-
+      <div>
+        <input
+          {...register("password")}
+          type="password"
+          placeholder="Password"
+          className="w-full rounded border p-3"
+        />
+        <FormError message={errors.password?.message} />
+      </div>
+      <FormError message={errors.root?.message} />
       <button
         type="submit"
-        className="cursor-pointer rounded bg-blue-600 p-3 text-white"
+        disabled={isSubmitting}
+        className="cursor-pointer rounded bg-blue-600 p-3 text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Register
+        {isSubmitting ? "Registering..." : "Register"}
       </button>
+      {successMessage && (
+        <p role="status" className="text-sm text-green-600">
+          {successMessage}
+        </p>
+      )}
     </form>
   );
 }
