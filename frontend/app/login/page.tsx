@@ -9,22 +9,39 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
   const onSubmit = async (data: LoginFormValues) => {
-    const response = await fetch("http://localhost:4000/api/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
+    try {
+      const response = await fetch("http://localhost:4000/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
 
-    const result = await response.json();
+      const result = await response.json();
 
-    console.log(result);
+      if (!response.ok) {
+        setError("root", {
+          type: "server",
+          message: result.message || "Login failed",
+        });
+
+        return;
+      }
+
+      console.log(result);
+    } catch {
+      setError("root", {
+        type: "server",
+        message: "Something went wrong. Please try again.",
+      });
+    }
   };
   return (
     <form
@@ -50,11 +67,14 @@ export default function LoginPage() {
         <FormError message={errors.password?.message} />
       </div>
 
+      <FormError message={errors.root?.message} />
+
       <button
         type="submit"
-        className="cursor-pointer rounded bg-blue-600 p-3 text-white"
+        disabled={isSubmitting}
+        className="cursor-pointer rounded bg-blue-600 p-3 text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Login
+        {isSubmitting ? "Logging in..." : "Login"}
       </button>
     </form>
   );
