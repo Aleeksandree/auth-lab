@@ -15,7 +15,7 @@ Content-Type: application/json
 
 {
   "email": "alex@gmail.com",
-  "password": ""
+  "password": "Alex12345"
 }
 ###
 
