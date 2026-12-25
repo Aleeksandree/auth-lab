@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginFormValues } from "@/schema/login.schema";
 import FormError from "@/components/FormError";
+import { useState } from "react";
 
 export default function LoginPage() {
   const {
@@ -14,7 +15,12 @@ export default function LoginPage() {
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
+
+  const [successMessage, setSuccessMessage] = useState("");
+
   const onSubmit = async (data: LoginFormValues) => {
+    setSuccessMessage("");
+
     try {
       const response = await fetch("http://localhost:4000/api/login", {
         method: "POST",
@@ -34,8 +40,7 @@ export default function LoginPage() {
 
         return;
       }
-
-      console.log(result);
+      setSuccessMessage("Login successful!");
     } catch {
       setError("root", {
         type: "server",
@@ -76,6 +81,11 @@ export default function LoginPage() {
       >
         {isSubmitting ? "Logging in..." : "Login"}
       </button>
+      {successMessage && (
+        <p role="status" className="text-sm text-green-600">
+          {successMessage}
+        </p>
+      )}
     </form>
   );
 }
