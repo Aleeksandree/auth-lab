@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema, type FormValues } from "@/schema/register.schema";
 import FormError from "@/components/FormError";
 import { useState } from "react";
+import Link from "next/link";
 
 export default function Home() {
   const [successMessage, setSuccessMessage] = useState("");
@@ -59,7 +60,9 @@ export default function Home() {
   };
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(onSubmit, () => {
+        setSuccessMessage("");
+      })}
       className="mx-auto mt-20 flex max-w-sm flex-col gap-4"
     >
       <div>
@@ -101,6 +104,12 @@ export default function Home() {
           {successMessage}
         </p>
       )}
+      <p className="text-center text-sm">
+        Already have an account?
+        <Link href="/login" className="text-blue-600 hover:underline">
+          Login
+        </Link>
+      </p>
     </form>
   );
 }

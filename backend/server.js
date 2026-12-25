@@ -2,9 +2,17 @@ import express from "express";
 import { z } from "zod";
 import cors from "cors";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+
 const app = express();
 
 const PORT = 4000;
+
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  throw new Error("JWT_SECRET is missing");
+}
 
 const users = [
   { id: 1, name: "Alex" },

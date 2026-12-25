@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginFormValues } from "@/schema/login.schema";
 import FormError from "@/components/FormError";
 import { useState } from "react";
+import Link from "next/link";
 
 export default function LoginPage() {
   const {
@@ -50,7 +51,9 @@ export default function LoginPage() {
   };
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(onSubmit, () => {
+        setSuccessMessage("");
+      })}
       className="mx-auto mt-20 flex max-w-sm flex-col gap-4"
     >
       <div>
@@ -86,6 +89,13 @@ export default function LoginPage() {
           {successMessage}
         </p>
       )}
+
+      <p className="text-center text-sm">
+        Don't have an account?{" "}
+        <Link href="/" className="text-blue-600 hover:underline">
+          Register
+        </Link>
+      </p>
     </form>
   );
 }
